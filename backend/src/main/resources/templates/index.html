@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Performance Monitor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.0/dist/chartjs-plugin-zoom.min.js"></script>
+    <style>
+        .container {
+            max-width: 1200px;
+            margin-top: 2rem;
+        }
+        .chart-container {
+            position: relative;
+            height: 500px;
+            margin-top: 2rem;
+        }
+        .status-success {
+            color: #28a745;
+        }
+        .status-error {
+            color: #dc3545;
+        }
+        .loading {
+            display: none;
+        }
+        #zoomControls {
+            justify-content: center;
+        }
+        #zoomControls .btn {
+            font-size: 0.875rem;
+        }
+        #zoomControls .btn.active {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+            color: white;
+        }
+        .chart-info {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4">AWS Instance Performance Monitor</h1>
+        
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Performance Query</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="performanceForm">
+                            <div class="mb-3">
+                                <label for="ipAddress" class="form-label">Instance IP Address</label>
+                                <input type="text" class="form-control" id="ipAddress" 
+                                       value="172.31.88.161" required>
+                                <div class="form-text">Enter the private IP address of the AWS instance</div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="timePeriod" class="form-label">Time Period (minutes)</label>
+                                        <select class="form-select" id="timePeriod">
+                                            <option value="60">Last 1 hour</option>
+                                            <option value="360">Last 6 hours</option>
+                                            <option value="1440" selected>Last 24 hours</option>
+                                            <option value="2880">Last 2 days</option>
+                                            <option value="10080">Last 7 days</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="interval" class="form-label">Sample Interval (minutes)</label>
+                                        <select class="form-select" id="interval">
+                                            <option value="1">1 minute</option>
+                                            <option value="5" selected>5 minutes</option>
+                                            <option value="15">15 minutes</option>
+                                            <option value="60">1 hour</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <span class="spinner-border spinner-border-sm loading" role="status"></span>
+                                Get Performance Data
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div id="statusCard" class="card mt-4" style="display: none;">
+                    <div class="card-header">
+                        <h5>Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="statusMessage"></div>
+                        <div id="instanceInfo"></div>
+                    </div>
+                </div>
+                
+                <div id="chartCard" class="card mt-4" style="display: none;">
+                    <div class="card-header">
+                        <h5>CPU Utilization Over Time</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-info text-center mb-2">
+                            <i class="bi bi-info-circle"></i> 
+                            Use mouse wheel to zoom, drag to pan, or use the controls below
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="cpuChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/performance.js"></script>
+</body>
+</html>
